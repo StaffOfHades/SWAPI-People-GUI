@@ -10,28 +10,47 @@ a thin shell; virtually all functionality lives in the `swapi-gui-people` librar
 
 ## Commands
 
-All commands run through Nx (`npx nx <target> <project>`), not per-project package.json scripts.
+Package manager is **pnpm** (pinned via the `packageManager` field in `package.json`; run
+`corepack enable` once per machine so Corepack picks up the pinned version automatically — plain
+`npm`/`yarn` will drift from `pnpm-lock.yaml` and shouldn't be used). All commands run through Nx
+(`pnpm exec nx <target> <project>`), not ad-hoc scripts, though the `package.json` scripts
+(`pnpm run affected:test`, etc.) wrap the common ones.
 
-- `npx nx serve swapi-gui` — run the dev server at http://localhost:4200
-- `npx nx test <project>` — run Jest unit tests for one project, e.g. `npx nx test swapi-gui-people`
-- `npx nx test <project> --testFile=<pattern>` — run a single spec file
-- `npx nx build swapi-gui` — production build (add `--prod` for the production config)
+- `pnpm exec nx serve swapi-gui` — run the dev server at http://localhost:4200
+- `pnpm exec nx test <project>` — run Jest unit tests for one project, e.g.
+  `pnpm exec nx test swapi-gui-people`
+- `pnpm exec nx test <project> --testFile=<pattern>` — run a single spec file
+- `pnpm exec nx build swapi-gui` — production build (add `--prod` for the production config)
 
 **Node 18+ requires `NODE_OPTIONS=--openssl-legacy-provider` for `build`/`serve`/`e2e`.** These
 targets go through the webpack 4 pipeline bundled in `@nrwl/web@12.3.3`, which hashes with an
 algorithm OpenSSL 3 (default since Node 17) rejects (`ERR_OSSL_EVP_UNSUPPORTED`). `test`/`lint`
-don't touch webpack and need no flag. Separately, `package.json` pins
-`"overrides": { "postcss": "^8.4.31" }` — the versions locked by `@nrwl/web`'s transitive deps
-(postcss 7.x/8.2.4) lack a `./package.json` export subpath that `postcss-loader@4.2.0` requires,
-which breaks under Node's package-exports enforcement independent of the OpenSSL issue. Don't
-remove the override without confirming `build`/`serve` still work.
-- `npx nx lint <project>` — ESLint for one project
-- `npx nx e2e swapi-gui-e2e` — Cypress e2e tests against the served app
-- `npx nx e2e swapi-gui-people-e2e` — Cypress e2e tests against the library's Storybook instance
-- `npx nx storybook swapi-gui-people` — run Storybook for the people library (port 4400)
-- `npx nx affected:test` / `npx nx affected:lint` / `npx nx affected:e2e` — used in CI, scoped to
-  what changed relative to `master` (see `.github/workflows/testing.yml`)
-- `npx nx dep-graph` — visualize project dependencies
+don't touch webpack and need no flag.
+
+**`package.json`'s `pnpm.overrides` pins two transitive deps — don't remove without re-testing:**
+- `postcss: ^8.4.31` — the versions locked by `@nrwl/web`'s transitive deps (postcss 7.x/8.2.4)
+  lack a `./package.json` export subpath that `postcss-loader@4.2.0` requires, which breaks under
+  Node's package-exports enforcement (independent of the OpenSSL issue above). Breaks
+  `build`/`serve` without it.
+- `babel-preset-current-node-syntax: 1.0.1` — later versions pull in
+  `@babel/plugin-syntax-import-attributes`, which asserts `@babel/core >=7.22`; this project's
+  `@babel/core` is exact-pinned at `7.12.13`. pnpm's strict linking resolves this transitive dep
+  fresh (unlike npm's looser hoisting, which was silently masking it with an older cached
+  resolution), so it surfaces as a hard Jest failure (`[BABEL] ... Requires Babel "^7.22.0"`)
+  without the pin. Breaks `test` without it.
+
+`pnpm-workspace.yaml`'s `allowBuilds` list (cypress, core-js, msw, etc.) allowlists lifecycle
+scripts pnpm blocks by default — notably Cypress's postinstall, which downloads its binary. If a
+fresh clone's Cypress commands fail, check that this ran (`pnpm approve-builds --all` regenerates
+it after adding a new dependency with a build script).
+
+- `pnpm exec nx lint <project>` — ESLint for one project
+- `pnpm exec nx e2e swapi-gui-e2e` — Cypress e2e tests against the served app
+- `pnpm exec nx e2e swapi-gui-people-e2e` — Cypress e2e tests against the library's Storybook instance
+- `pnpm exec nx storybook swapi-gui-people` — run Storybook for the people library (port 4400)
+- `pnpm run affected:test` / `pnpm run affected:lint` / `pnpm run affected:e2e` — used in CI,
+  scoped to what changed relative to `master` (see `.github/workflows/testing.yml`)
+- `pnpm exec nx dep-graph` — visualize project dependencies
 
 Projects: `swapi-gui` (app), `swapi-gui-e2e`, `swapi-gui-people` (lib), `swapi-gui-people-e2e`.
 Project targets/options are defined in `workspace.json`; project graph metadata is in `nx.json`.
@@ -84,7 +103,7 @@ package rather than template literals.
 ## CI
 
 `.github/workflows/testing.yml` runs on self-hosted runners for pushes to `master` and PRs into
-`development`/`master`: `npm ci`, then `npx nx affected:test`, then `npx nx affected:e2e` (base
-comparison is `master`, per `nx.json`). CI's `actions/setup-node` step still pins **Node.js 14**
-(`.github/workflows/testing.yml`), while `.nvmrc` targets Node 18 for local dev — these are
-currently out of sync; update the workflow's `node-version` when bumping CI to match.
+`development`/`master`: sets up Node 18, `corepack enable` (activates the pnpm version pinned in
+`package.json`), `pnpm install --frozen-lockfile`, then `pnpm run affected:test` and
+`pnpm run affected:e2e` (with `NODE_OPTIONS=--openssl-legacy-provider` on the e2e step; base
+comparison is `master`, per `nx.json`).

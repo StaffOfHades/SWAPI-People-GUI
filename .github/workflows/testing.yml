@@ -35,16 +35,22 @@ jobs:
         run: git fetch origin master
 
       # Sets-up node-js environment
-      - name: Use Node.js 14
+      - name: Use Node.js 18
         uses: actions/setup-node@v2
         with:
-          node-version: '14'
+          node-version: '18'
+
+      # Node 18 ships Corepack; this activates the pnpm version pinned in package.json
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
 
       # Retrivies project dependencies
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Runs units tests
-      - run: npx nx affected:test
+      - run: pnpm run affected:test
 
-      # Runs 2e2 tests
-      - run: npx nx affected:e2e
+      # Runs 2e2 tests (webpack 4 needs the OpenSSL 3 legacy provider on Node 17+)
+      - run: pnpm run affected:e2e
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
