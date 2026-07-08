@@ -14,7 +14,9 @@ Package manager is **pnpm** (pinned via the `packageManager` field in `package.j
 `corepack enable` once per machine so Corepack picks up the pinned version automatically — plain
 `npm`/`yarn` will drift from `pnpm-lock.yaml` and shouldn't be used). All commands run through Nx
 (`pnpm exec nx <target> <project>`), not ad-hoc scripts, though the `package.json` scripts
-(`pnpm run affected:test`, etc.) wrap the common ones.
+(`pnpm run affected:test`, etc.) wrap the common ones. Runtime target is **Node 22**
+(`.nvmrc`/`package.json#engines`); there is no OpenSSL legacy-provider workaround needed anymore
+(that was specific to the old Nx 12/webpack 4 toolchain — see below).
 
 - `pnpm exec nx serve swapi-gui` — run the dev server at http://localhost:4200
 - `pnpm exec nx test <project>` — run Jest unit tests for one project, e.g.
@@ -22,38 +24,41 @@ Package manager is **pnpm** (pinned via the `packageManager` field in `package.j
 - `pnpm exec nx test <project> --testFile=<pattern>` — run a single spec file
 - `pnpm exec nx build swapi-gui` — production build (add `--prod` for the production config)
 
-**Node 18+ requires `NODE_OPTIONS=--openssl-legacy-provider` for `build`/`serve`/`e2e`.** These
-targets go through the webpack 4 pipeline bundled in `@nrwl/web@12.3.3`, which hashes with an
-algorithm OpenSSL 3 (default since Node 17) rejects (`ERR_OSSL_EVP_UNSUPPORTED`). `test`/`lint`
-don't touch webpack and need no flag.
+**`.npmrc` sets `shamefully-hoist=true` — don't remove it.** Several packages in this toolchain
+(observed with Nx/Jest's own internals, e.g. `jest-circus`, `jest-runtime`, `@jest/core`,
+`@jest/environment`) do bare `require()`s of their own transitive dependencies without declaring
+them as direct dependencies themselves, assuming a classic hoisted `node_modules`. Under pnpm's
+default strict (non-hoisted) linking, those bare requires fail to resolve — or worse, silently
+resolve to an unrelated package elsewhere up the directory tree if one happens to exist there.
+`shamefully-hoist` flattens all transitive deps into this project's own top-level `node_modules`,
+matching what npm/yarn classic would do, which is what this dependency chain actually expects.
 
-**`package.json`'s `pnpm.overrides` pins two transitive deps — don't remove without re-testing:**
-- `postcss: ^8.4.31` — the versions locked by `@nrwl/web`'s transitive deps (postcss 7.x/8.2.4)
-  lack a `./package.json` export subpath that `postcss-loader@4.2.0` requires, which breaks under
-  Node's package-exports enforcement (independent of the OpenSSL issue above). Breaks
-  `build`/`serve` without it.
-- `babel-preset-current-node-syntax: 1.0.1` — later versions pull in
-  `@babel/plugin-syntax-import-attributes`, which asserts `@babel/core >=7.22`; this project's
-  `@babel/core` is exact-pinned at `7.12.13`. pnpm's strict linking resolves this transitive dep
-  fresh (unlike npm's looser hoisting, which was silently masking it with an older cached
-  resolution), so it surfaces as a hard Jest failure (`[BABEL] ... Requires Babel "^7.22.0"`)
-  without the pin. Breaks `test` without it.
-
-`pnpm-workspace.yaml`'s `allowBuilds` list (cypress, core-js, msw, etc.) allowlists lifecycle
-scripts pnpm blocks by default — notably Cypress's postinstall, which downloads its binary. If a
-fresh clone's Cypress commands fail, check that this ran (`pnpm approve-builds --all` regenerates
-it after adding a new dependency with a build script).
+`pnpm-workspace.yaml`'s `allowBuilds` list (cypress, core-js, nx, esbuild, less, unrs-resolver,
+etc.) allowlists lifecycle scripts pnpm blocks by default — notably Cypress's postinstall, which
+downloads its binary. If a fresh clone's Cypress commands fail, or `pnpm install` prints
+`ERR_PNPM_IGNORED_BUILDS`, check that this ran (`pnpm approve-builds --all` regenerates it after
+adding a new dependency with a build script).
 
 - `pnpm exec nx lint <project>` — ESLint for one project
 - `pnpm exec nx e2e swapi-gui-e2e` — Cypress e2e tests against the served app
 - `pnpm exec nx e2e swapi-gui-people-e2e` — Cypress e2e tests against the library's Storybook instance
-- `pnpm exec nx storybook swapi-gui-people` — run Storybook for the people library (port 4400)
+- `pnpm exec nx storybook swapi-gui-people` — run Storybook for the people library (port 4400 —
+  pinned via a `storybook`/`static-storybook` target override in
+  `libs/swapi-gui/people/project.json`, since Nx's inferred Storybook targets don't set a port and
+  would otherwise default to 6006)
 - `pnpm run affected:test` / `pnpm run affected:lint` / `pnpm run affected:e2e` — used in CI,
-  scoped to what changed relative to `master` (see `.github/workflows/testing.yml`)
-- `pnpm exec nx dep-graph` — visualize project dependencies
+  scoped to what changed relative to `master` (`defaultBase` in `nx.json`)
+- `pnpm exec nx graph` — visualize project dependencies
 
 Projects: `swapi-gui` (app), `swapi-gui-e2e`, `swapi-gui-people` (lib), `swapi-gui-people-e2e`.
-Project targets/options are defined in `workspace.json`; project graph metadata is in `nx.json`.
+Each project has its own `project.json` (name/root/sourceRoot/projectType/tags only — no
+`workspace.json` anymore). Targets (`build`, `serve`, `test`, `lint`, `e2e`, `storybook`,
+`build-storybook`, etc.) are **not** declared explicitly in `project.json`; they're inferred by
+the `@nx/webpack`, `@nx/jest`, `@nx/eslint`, `@nx/cypress` and `@nx/storybook` plugins registered
+in `nx.json`, based on the presence of `webpack.config.js` / `jest.config.js` /
+`eslint.config.mjs` / `cypress.config.ts` / `.storybook/main.ts` in each project. To see a
+project's fully-resolved targets: `pnpm exec nx show project <name> --json`. `project.json` is
+still the place to override an inferred target's options (see the Storybook port override above).
 
 ## Architecture
 
@@ -65,12 +70,15 @@ to `PeoplePage`. All actual UI, state, and API logic lives in
 **Component tree** (`libs/swapi-gui/people/src/lib/`):
 `PeoplePage` → `PeopleSearchbar` + `PeopleList` (→ `PeopleListItem`) + `PeoplePaginator`
 (→ `PeoplePaginatorLink`). Each component directory follows the same pattern: `Component.tsx`,
-`.module.scss`, `.spec.tsx` (Jest + Testing Library), `.stories.tsx` (Storybook), `index.ts`.
+`.module.scss`, `.spec.tsx` (Jest + Testing Library), `.stories.tsx` (Storybook CSF3 — `Meta`/
+`StoryObj` exports, not the older `Meta`/`Story.bind({})` CSF2 pattern), `index.ts`.
 
 **State management: Redux Toolkit, single feature slice.** `people.slice.ts` is the source of
 truth for everything: pagination, search term, loading state, and the people entities themselves
-(via `createEntityAdapter`, keyed by SWAPI `url` and sorted by URL length then lexically, which
-keeps numeric page order correct despite `url` being a string).
+(via `createEntityAdapter<Person, string>` — the explicit `string` ID type argument is required
+under RTK v2 since `Person` isn't keyed by an `id` field, it's keyed by SWAPI `url` via a custom
+`selectId`, sorted by URL length then lexically to keep numeric page order correct despite `url`
+being a string).
 
 - The app (`apps/swapi-gui/src/store.ts`) wires `peopleReducer` into the real Redux store under
   `PeopleFeatureKey`, with typed `useAppDispatch`/`useAppSelector` in `apps/swapi-gui/src/hooks.ts`.
@@ -91,19 +99,51 @@ keeps numeric page order correct despite `url` being a string).
   file directly; there are no separate selector files.
 
 **Testing setup.** Jest config is split per-project (`apps/swapi-gui/jest.config.js`,
-`libs/swapi-gui/people/jest.config.js`) with a shared root `jest.preset.js`. Component tests use
+`libs/swapi-gui/people/jest.config.js`) with a shared root `jest.preset.js` built on
+`@nx/jest/preset`. `testEnvironment: 'jsdom'` comes from that preset (jest 30 no longer bundles
+`jest-environment-jsdom` by default, so it's an explicit dependency). `*.module.scss` imports are
+identity-mocked to their class-name keys (so `styles['people-list'] === 'people-list'` in tests)
+via `@nx/jest/plugins/resolver`, wired up as the shared preset's `resolver` — that same resolver
+is also what makes the `@teachable/swapi-gui/people` tsconfig path alias resolve inside Jest
+(falls back to the TypeScript compiler API when Node resolution can't find it). Note both
+`jest.config.js` files reference `@nx/react/plugins/jest` and `@nx/jest/plugins/resolver` via
+`require.resolve(...)` rather than bare strings — jest-config's own module-option validation
+can't follow those packages' subpath `exports` maps otherwise. Component tests use
 `@testing-library/react` and `redux-mock-store`/the library's own store; API mocking uses
-`fetch-mock-jest` and `msw`. Two separate Cypress e2e projects exist: one drives the built app
-directly, the other drives the library's Storybook build — check which one is relevant when
-adding e2e coverage for a people-library component vs. app-level routing.
+`fetch-mock-jest`. Two separate Cypress e2e projects exist: one drives the built app directly, the
+other drives the library's Storybook build (`cypress.config.ts` in each, using
+`@nx/cypress`'s `nxE2EPreset`) — check which one is relevant when adding e2e coverage for a
+people-library component vs. app-level routing. Cypress specs assert on some hardcoded CSS-module
+class-name hashes (e.g. `PeopleList_people-list__qIgYG`); these are coupled to css-loader's
+hashing and will need updating whenever they drift from an unrelated style change — read the
+actual built output's class names rather than guessing.
 
 **Styling.** SCSS modules per component (`*.module.scss`), classnames joined via the `classnames`
 package rather than template literals.
 
+## Toolchain notes / known deviations
+
+- **ESLint is pinned to 9.x, not 10.x**, despite Node 22/Nx 23 otherwise being fully current.
+  ESLint 10 crashes outright with this project's plugin set: `eslint-plugin-react` (latest is
+  7.35.0/7.37.5, no newer release exists) calls the pre-ESLint-10 `context.getFilename()` API,
+  and `eslint-plugin-cypress`'s `/flat` entry point isn't in ESLint-10-compatible releases' export
+  map either. Nx 23.0.1's own generators still resolve ESLint 9.39.4 by default for the same
+  reason. Flat config itself (`eslint.config.mjs`, `@nx/eslint-plugin`'s `nx.configs['flat/*']`)
+  is unaffected either way.
+- **Babel stays on the latest 7.x line (7.29.7), not 8.x**, even though 8.x is now `npm view`'s
+  "latest". `babel-jest@30` supports both, but the wider chain (svgr, babel-loader, jest) hasn't
+  been verified against Babel 8 in this repo and the risk/benefit didn't justify it during the
+  Node-22 migration.
+- `ts-jest` is an installed (but unused-for-transforms) devDependency: `@nx/jest`'s shared preset
+  declares a `ts-jest`-based `transform` by default, and Nx's target-inference caching reads that
+  preset statically to compute `externalDependencies` — it errors if `ts-jest` isn't resolvable at
+  all, even though both projects' own `jest.config.js` override `transform` to use `babel-jest`
+  and never actually invoke it.
+
 ## CI
 
 `.github/workflows/testing.yml` runs on self-hosted runners for pushes to `master` and PRs into
-`development`/`master`: sets up Node 18, `corepack enable` (activates the pnpm version pinned in
+`development`/`master`: sets up Node 22, `corepack enable` (activates the pnpm version pinned in
 `package.json`), `pnpm install --frozen-lockfile`, then `pnpm run affected:test` and
-`pnpm run affected:e2e` (with `NODE_OPTIONS=--openssl-legacy-provider` on the e2e step; base
-comparison is `master`, per `nx.json`).
+`pnpm run affected:e2e` (no `NODE_OPTIONS` needed anymore; base comparison is `master`, per
+`nx.json`'s `defaultBase`).
