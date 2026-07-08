@@ -4,5 +4,17 @@
   "root": "libs/swapi-gui/people",
   "sourceRoot": "libs/swapi-gui/people/src",
   "projectType": "library",
-  "tags": []
+  "tags": [],
+  "targets": {
+    "storybook": {
+      "options": {
+        "args": "--port 4400"
+      }
+    },
+    "static-storybook": {
+      "options": {
+        "port": 4400
+      }
+    }
+  }
 }
