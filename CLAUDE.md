@@ -22,13 +22,17 @@ Package manager is **pnpm** (pinned via the `packageManager` field in `package.j
 - `pnpm exec nx test <project>` — run Jest unit tests for one project, e.g.
   `pnpm exec nx test swapi-gui-people`
 - `pnpm exec nx test <project> --testFile=<pattern>` — run a single spec file
-- `pnpm exec nx build swapi-gui` — the build target is already a production build by default
-  (Nx sets `NODE_ENV=production` for the inferred `build` target regardless of flags, which is
-  what `apps/swapi-gui/webpack.config.js`'s `isProduction` check keys off to enable
+- `pnpm exec nx build swapi-gui` — builds via **rspack** (`apps/swapi-gui/rspack.config.js`,
+  `NxAppRspackPlugin` + `NxReactRspackPlugin`), not webpack. The build target is already a
+  production build by default (Nx sets `NODE_ENV=production` for the inferred `build` target
+  regardless of flags, which is what `rspack.config.js`'s `isProduction` check keys off to enable
   `environment.prod.ts` file-replacement, content hashing, and minification/optimization — see
   Architecture below). There is no separate `--prod`/`--configuration=production` to opt into: the
   inferred target has no named `configurations` block (unlike the old `workspace.json`), so passing
-  `--configuration=production` is a silent no-op, not an error.
+  `--configuration=production` is a silent no-op, not an error. Note `rspack.config.js` has no
+  `compiler: 'babel'`-equivalent option: rspack always transforms `.ts(x)`/`.js(x)` via its builtin
+  SWC loader, so `apps/swapi-gui/.babelrc` no longer affects the app bundle — it's still needed
+  separately for Jest's `babel-jest` transform.
 
 **`.npmrc` sets `shamefully-hoist=true` — don't remove it.** Several packages in this toolchain
 (observed with Nx/Jest's own internals, e.g. `jest-circus`, `jest-runtime`, `@jest/core`,
@@ -48,7 +52,8 @@ adding a new dependency with a build script).
 - `pnpm exec nx lint <project>` — ESLint for one project
 - `pnpm exec nx e2e swapi-gui-e2e` — Cypress e2e tests against the served app
 - `pnpm exec nx e2e swapi-gui-people-e2e` — Cypress e2e tests against the library's Storybook instance
-- `pnpm exec nx storybook swapi-gui-people` — run Storybook for the people library (port 4400 —
+- `pnpm exec nx storybook swapi-gui-people` — run Storybook for the people library, built via
+  **Vite** (`@storybook/react-vite`, not webpack5 — see `.storybook/main.ts`), on port 4400 —
   pinned via a `storybook`/`static-storybook` target override in
   `libs/swapi-gui/people/project.json`, since Nx's inferred Storybook targets don't set a port and
   would otherwise default to 6006)
@@ -60,8 +65,8 @@ Projects: `swapi-gui` (app), `swapi-gui-e2e`, `swapi-gui-people` (lib), `swapi-g
 Each project has its own `project.json` (name/root/sourceRoot/projectType/tags only — no
 `workspace.json` anymore). Targets (`build`, `serve`, `test`, `lint`, `e2e`, `storybook`,
 `build-storybook`, etc.) are **not** declared explicitly in `project.json`; they're inferred by
-the `@nx/webpack`, `@nx/jest`, `@nx/eslint`, `@nx/cypress` and `@nx/storybook` plugins registered
-in `nx.json`, based on the presence of `webpack.config.js` / `jest.config.js` /
+the `@nx/rspack`, `@nx/jest`, `@nx/eslint`, `@nx/cypress` and `@nx/storybook` plugins registered
+in `nx.json`, based on the presence of `rspack.config.js` / `jest.config.js` /
 `eslint.config.mjs` / `cypress.config.ts` / `.storybook/main.ts` in each project. To see a
 project's fully-resolved targets: `pnpm exec nx show project <name> --json`. `project.json` is
 still the place to override an inferred target's options (see the Storybook port override above).
@@ -148,6 +153,23 @@ package rather than template literals.
   preset statically to compute `externalDependencies` — it errors if `ts-jest` isn't resolvable at
   all, even though both projects' own `jest.config.js` override `transform` to use `babel-jest`
   and never actually invoke it.
+- **`vite` is pinned to the 7.x line, not the latest 8.x**, even though `@storybook/react-vite`'s
+  peer range allows `^8.0.0`. Vite 8 defaults to the new Rolldown-based bundler, and under it
+  `@storybook/builder-vite`'s `storybook:inject-export-order-plugin` fails to parse every
+  `.stories.tsx` file in this repo (nonsensical parse-error positions, not a real syntax problem —
+  confirmed by downgrading to Vite 7's classic Rollup/esbuild pipeline, which builds clean).
+  `@vitejs/plugin-react` is pinned to its 5.x line to match (its 6.x line requires `vite@^8`).
+- **`@nx/rspack`'s app plugin needs two extra explicit devDependencies rspack's own CLI doesn't
+  declare as regular deps**: `@rspack/cli` and `@rspack/plugin-react-refresh`, both pinned to the
+  1.x line to match `@nx/rspack@23.0.1`'s own `^1.0.0` peerDependency range on `@rspack/core`
+  (2.x requires `@rspack/core@^2.0.0-0`, which would conflict with the 1.6.8 that `@nx/rspack`
+  itself pulls in transitively).
+- **`@storybook/react-vite` does not pull in `@vitejs/plugin-react`** — it's wired in manually via
+  `viteFinal` in `libs/swapi-gui/people/.storybook/main.ts`. Without it, Vite's default JSX
+  transform doesn't inject the automatic-runtime import and every story throws `ReferenceError:
+  React is not defined` on render. `vite-tsconfig-paths` is similarly wired in manually there to
+  resolve the `@teachable/swapi-gui/people` tsconfig path alias (Vite doesn't read tsconfig `paths`
+  on its own; `@nx/vite`'s `nxViteTsPaths` helper is deprecated in favor of this package).
 
 ## CI
 
