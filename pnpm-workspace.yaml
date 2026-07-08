@@ -4,4 +4,7 @@ allowBuilds:
   core-js-pure: true
   cypress: true
   document-register-element: true
-  msw: true
+  esbuild: true
+  less: true
+  nx: true
+  unrs-resolver: true
