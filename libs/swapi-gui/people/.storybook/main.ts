@@ -3,26 +3,19 @@ import type { StorybookConfig } from '@storybook/react-webpack5';
 // This workspace only has one Storybook-enabled project, so the stories glob
 // and addons that used to live in a shared root `.storybook/main.js` (and get
 // merged in here) are just declared directly.
+//
+// No custom `webpackFinal` needed for SCSS/SVG handling: the
+// `@nx/react/plugins/storybook` addon already wires up SCSS module and
+// webpack 5 asset-module support (the old custom `.storybook/webpack.config.js`
+// added its own style-loader/css-loader/sass-loader chain on top of that,
+// which double-processed every .scss file and broke the build -- see git
+// history if that chain is ever needed again).
 const config: StorybookConfig = {
   stories: ['../src/lib/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
   addons: ['@nx/react/plugins/storybook'],
   framework: {
     name: '@storybook/react-webpack5',
     options: {},
-  },
-  webpackFinal: async (config) => {
-    // SCSS module support: @nx/react's storybook addon wires up plain CSS
-    // handling but not Sass, so keep the same style/css/sass loader chain the
-    // old custom webpack.config.js added (SVG/url-loader handling from that
-    // file was dropped -- nothing in this library imports .svg as a
-    // component, and PNG/JPEG assets fall back to webpack 5's built-in asset
-    // modules instead of url-loader).
-    config.module?.rules?.push({
-      test: /\.scss$/,
-      use: ['style-loader', 'css-loader', 'sass-loader'],
-      include: /src\/lib/,
-    });
-    return config;
   },
 };
 
