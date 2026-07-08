@@ -1,6 +1,6 @@
 describe('swapi-gui', () => {
   it('should load people page correctly', () => {
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1', {
       fixture: 'people-page-1.json',
     }).as('getPeoplePage1');
 
@@ -17,11 +17,11 @@ describe('swapi-gui', () => {
     });
   });
   it('should allow navigation people pages', () => {
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1', {
       delay: 100,
       fixture: 'people-page-1.json',
     }).as('getPeoplePage1');
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=2', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=2', {
       delay: 100,
       fixture: 'people-page-2.json',
     }).as('getPeoplePage2');
@@ -48,11 +48,11 @@ describe('swapi-gui', () => {
     });
   });
   it('should allow searching for a people by name', () => {
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1&search=Skywalker', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1&search=Skywalker', {
       delay: 100,
       fixture: 'people-search-skywalker-page-1.json',
     }).as('getPeopleSearchSkywalkerPage1');
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1', {
       delay: 100,
       fixture: 'people-page-1.json',
     }).as('getPeoplePage1');
@@ -76,11 +76,11 @@ describe('swapi-gui', () => {
     });
   });
   it('should allow clearing search query and return default results', () => {
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1&search=Skywalker', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1&search=Skywalker', {
       delay: 100,
       fixture: 'people-search-skywalker-page-1.json',
     }).as('getPeopleSearchSkywalkerPage1');
-    cy.intercept('GET', 'http://swapi.dev/api/people/?page=1', {
+    cy.intercept('GET', 'https://swapi.dev/api/people/?page=1', {
       delay: 100,
       fixture: 'people-page-1.json',
     }).as('getPeoplePage1');

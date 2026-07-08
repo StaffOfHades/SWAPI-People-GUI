@@ -94,10 +94,11 @@ being a string).
 - Data fetching goes through one thunk, `fetchPeoplePage({ pageUrl, search })`, which fetches a
   SWAPI page URL directly and upserts results into the entity adapter. There is no API client
   abstraction — the full page URL (base + query string) is constructed and passed by the caller.
-  The initial page URL (`http://swapi.dev/api/people/?page=1`) is duplicated as a literal in
+  The initial page URL (`https://swapi.dev/api/people/?page=1`) is duplicated as a literal in
   several call sites (`main.tsx`, `PeopleSearchbar.tsx`) and across most `.stories.tsx`/`.spec.tsx`
   fixtures rather than centralized in one constant — keep this in mind when changing the API base.
-  Note the fixtures use `http://swapi.dev/...` (not the current `https://` SWAPI endpoint).
+  `swapi.dev` 301-redirects plain `http://` to `https://`; all source, fixtures, and mocks use
+  `https://` directly now so tests intercept the exact URL the app actually requests.
 - `perPage` in Redux state (default 4) is a client-side slice size over already-fetched results
   (`selectPeoplePage`), separate from `APIPageSize` (10), which is unused server-side paging
   metadata — the two are not currently kept in sync with actual SWAPI page fetches.

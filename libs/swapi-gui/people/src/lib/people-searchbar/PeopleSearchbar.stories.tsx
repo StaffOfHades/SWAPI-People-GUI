@@ -15,7 +15,7 @@ import {
 import { PeopleSearchbar } from './PeopleSearchbar';
 
 const mockStore = configureStore([thunkMiddleware]);
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 
 interface PeopleSearchbarStoryProps {
   loading: boolean;
@@ -28,7 +28,7 @@ function PeopleSearchbarStory({ loading: isLoading, peopleNames }: PeopleSearchb
   const loading = isLoading ? LoadingState.Pending : LoadingState.Idle;
   const people = peopleNames.map((name, index) => ({
     name,
-    url: `http://swapi.dev/api/people/${index}`,
+    url: `https://swapi.dev/api/people/${index}`,
   }));
 
   const modifiedState = peopleAdapter.addMany(initialPeopleState, people);

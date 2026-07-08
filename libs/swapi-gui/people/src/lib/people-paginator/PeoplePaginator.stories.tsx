@@ -15,7 +15,7 @@ import {
 import { PeoplePaginator } from './PeoplePaginator';
 
 const mockStore = configureStore([thunkMiddleware]);
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 
 interface PeoplePaginatorStoryProps {
   count: number;

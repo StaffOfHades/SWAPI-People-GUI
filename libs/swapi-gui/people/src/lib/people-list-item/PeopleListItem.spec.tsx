@@ -11,15 +11,15 @@ describe('PeopleListItem', () => {
   const people = [
     {
       name: 'Luke Skywalker',
-      url: 'http://swapi.dev/api/people/1/',
+      url: 'https://swapi.dev/api/people/1/',
     },
     {
       name: 'C-3PO',
-      url: 'http://swapi.dev/api/people/2/',
+      url: 'https://swapi.dev/api/people/2/',
     },
     {
       name: 'R2-D2',
-      url: 'http://swapi.dev/api/people/3/',
+      url: 'https://swapi.dev/api/people/3/',
     },
   ];
 

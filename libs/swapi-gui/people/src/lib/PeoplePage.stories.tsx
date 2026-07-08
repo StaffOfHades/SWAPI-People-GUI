@@ -17,7 +17,7 @@ import {
 import { PeoplePage } from './PeoplePage';
 import { RootState, usePeopleDispatch, usePeopleSelector } from './hooks';
 
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const storyboardActionLogger: Middleware<unknown, RootState> = () => (next) => (action: any) => {
@@ -55,7 +55,7 @@ function PeoplePageStory({ loading: isLoading, perPage, peopleNames }: PeoplePag
   useEffect(() => {
     const generatedPeople = peopleNames.map((name, index) => ({
       name,
-      url: `http://swapi.dev/api/people/${index}`,
+      url: `https://swapi.dev/api/people/${index}`,
     }));
     setPeople(generatedPeople);
     dispatch(

@@ -33,19 +33,19 @@ function mapStateToProps(state: PartialRootState) {
 const PeoplePaginatorLink = connect(mapStateToProps)(BasePeoplePaginatorLink);
 
 describe('PeoplePaginatorLink', () => {
-  const pageUrl = 'http://swapi.dev/api/people/?page=1';
+  const pageUrl = 'https://swapi.dev/api/people/?page=1';
   const people = [
     {
       name: 'Luke Skywalker',
-      url: 'http://swapi.dev/api/people/1/',
+      url: 'https://swapi.dev/api/people/1/',
     },
     {
       name: 'C-3PO',
-      url: 'http://swapi.dev/api/people/2/',
+      url: 'https://swapi.dev/api/people/2/',
     },
     {
       name: 'R2-D2',
-      url: 'http://swapi.dev/api/people/3/',
+      url: 'https://swapi.dev/api/people/3/',
     },
   ];
   const query = { pageUrl };

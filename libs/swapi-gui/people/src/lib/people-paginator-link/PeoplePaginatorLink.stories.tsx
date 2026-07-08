@@ -30,7 +30,7 @@ function mapStateToProps(state: PartialRootState) {
 const PeoplePaginatorLink = connect(mapStateToProps)(BasePeoplePaginatorLink);
 const count = Number.MAX_VALUE;
 const mockStore = configureStore([thunkMiddleware]);
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 
 interface PeoplePaginatorLinkStoryProps {
   loading: boolean;

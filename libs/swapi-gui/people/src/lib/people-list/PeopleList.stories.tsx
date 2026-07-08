@@ -17,7 +17,7 @@ function PeopleListStory({ loading: isLoading, perPage, peopleNames }: PeopleLis
   const loading = isLoading ? LoadingState.Pending : LoadingState.Idle;
   const people = peopleNames.map((name, index) => ({
     name,
-    url: `http://swapi.dev/api/people/${index}`,
+    url: `https://swapi.dev/api/people/${index}`,
   }));
 
   const modifiedState = peopleAdapter.addMany(initialPeopleState, people);
