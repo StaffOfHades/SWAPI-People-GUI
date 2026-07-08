@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { action } from 'storybook/actions';
 import { Provider } from 'react-redux';
 import { useEffect, useState } from 'react';
 import configureStore from 'redux-mock-store';
@@ -16,6 +17,7 @@ import { PeopleSearchbar } from './PeopleSearchbar';
 
 const mockStore = configureStore([thunkMiddleware]);
 const pageUrl = 'https://swapi.dev/api/people/?page=1';
+const peopleSliceAction = action('People Slice');
 
 interface PeopleSearchbarStoryProps {
   loading: boolean;
@@ -43,7 +45,7 @@ function PeopleSearchbarStory({ loading: isLoading, peopleNames }: PeopleSearchb
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    console.log('People Slice', action);
+    peopleSliceAction(action);
     if (setSearchTerm.match(action)) {
       setSearch(action.payload);
     }

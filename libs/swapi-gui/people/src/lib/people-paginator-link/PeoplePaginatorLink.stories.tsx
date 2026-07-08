@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { action } from 'storybook/actions';
 import { Provider, connect } from 'react-redux';
 import { useEffect } from 'react';
 import configureStore from 'redux-mock-store';
@@ -31,6 +32,7 @@ const PeoplePaginatorLink = connect(mapStateToProps)(BasePeoplePaginatorLink);
 const count = Number.MAX_VALUE;
 const mockStore = configureStore([thunkMiddleware]);
 const pageUrl = 'https://swapi.dev/api/people/?page=1';
+const peopleSliceAction = action('People Slice');
 
 interface PeoplePaginatorLinkStoryProps {
   loading: boolean;
@@ -61,7 +63,7 @@ function PeoplePaginatorLinkStory({
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    console.log('People Slice', action);
+    peopleSliceAction(action);
   });
 
   useEffect(() => {

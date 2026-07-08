@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { action } from 'storybook/actions';
 import { Middleware } from 'redux';
 import { Provider } from 'react-redux';
 import { useEffect, useState } from 'react';
@@ -18,10 +19,11 @@ import { PeoplePage } from './PeoplePage';
 import { RootState, usePeopleDispatch, usePeopleSelector } from './hooks';
 
 const pageUrl = 'https://swapi.dev/api/people/?page=1';
+const peopleSliceAction = action('People Slice');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const storyboardActionLogger: Middleware<unknown, RootState> = () => (next) => (action: any) => {
-  console.log('People Slice', action);
+  peopleSliceAction(action);
   return next(action);
 };
 
