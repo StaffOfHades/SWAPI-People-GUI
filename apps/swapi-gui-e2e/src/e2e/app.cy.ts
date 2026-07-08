@@ -11,7 +11,7 @@ describe('swapi-gui', () => {
     cy.fixture('people-page-1.json').as('peoplePage1');
 
     cy.get('@peoplePage1').then((page: any) => {
-      cy.get('.PeopleList_people-list__qIgYG > li').each((el, index) => {
+      cy.get('[data-testid="people-list"] > li').each((el, index) => {
         cy.wrap(el).should('contain', page.results[index].name);
       });
     });
@@ -35,14 +35,14 @@ describe('swapi-gui', () => {
     cy.get(':nth-child(3) > button').click();
     cy.get(':nth-child(3) > button').click();
 
-    cy.get('.PeopleList_people-list__qIgYG > :nth-child(1)').should('contain', 'Loading');
+    cy.get('[data-testid="people-list"] > :nth-child(1)').should('contain', 'Loading');
 
     cy.wait('@getPeoplePage2');
 
     cy.get(':nth-child(3) > button').click();
 
     cy.get('@peoplePage2').then((page: any) => {
-      cy.get('.PeopleList_people-list__qIgYG > li').each((el, index) => {
+      cy.get('[data-testid="people-list"] > li').each((el, index) => {
         cy.wrap(el).should('contain', page.results[index + 2].name);
       });
     });
@@ -65,12 +65,12 @@ describe('swapi-gui', () => {
 
     cy.get('input').type('Skywalker{enter}');
 
-    cy.get('.PeopleList_people-list__qIgYG > :nth-child(1)').should('contain', 'Loading');
+    cy.get('[data-testid="people-list"] > :nth-child(1)').should('contain', 'Loading');
 
     cy.wait('@getPeopleSearchSkywalkerPage1');
 
     cy.get('@peopleSearchSkywalkerPage1').then((page: any) => {
-      cy.get('.PeopleList_people-list__qIgYG > li').each((el, index) => {
+      cy.get('[data-testid="people-list"] > li').each((el, index) => {
         cy.wrap(el).should('contain', page.results[index]?.name ?? '\u00a0');
       });
     });
@@ -93,20 +93,20 @@ describe('swapi-gui', () => {
 
     cy.get('input').type('Skywalker{enter}');
 
-    cy.get('.PeopleList_people-list__qIgYG > :nth-child(1)').should('contain', 'Loading');
+    cy.get('[data-testid="people-list"] > :nth-child(1)').should('contain', 'Loading');
 
     cy.wait('@getPeopleSearchSkywalkerPage1');
 
-    cy.get('.PeopleSearchbar_people-searchbar__\\+hV0B > [type="button"]').click();
+    cy.get('[data-testid="people-searchbar"] > [type="button"]').click();
 
-    cy.get('.PeopleList_people-list__qIgYG > :nth-child(1)').should('contain', 'Loading');
+    cy.get('[data-testid="people-list"] > :nth-child(1)').should('contain', 'Loading');
 
     cy.wait('@getPeoplePage1');
 
     cy.get('input').should('be.empty');
 
     cy.get('@peoplePage1').then((page: any) => {
-      cy.get('.PeopleList_people-list__qIgYG > li').each((el, index) => {
+      cy.get('[data-testid="people-list"] > li').each((el, index) => {
         cy.wrap(el).should('contain', page.results[index].name);
       });
     });

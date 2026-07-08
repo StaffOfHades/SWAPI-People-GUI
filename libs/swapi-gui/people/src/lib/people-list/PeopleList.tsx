@@ -18,7 +18,7 @@ export function PeopleList(): React.JSX.Element {
       index += 1;
     }
     return (
-      <ul className={styles['people-list']}>
+      <ul className={styles['people-list']} data-testid="people-list">
         <li className="loader">...Loading</li>
         {spacers}
       </ul>
@@ -36,7 +36,11 @@ export function PeopleList(): React.JSX.Element {
     key += 1;
   }
 
-  return <ul className={styles['people-list']}>{renderedPeopleItems}</ul>;
+  return (
+    <ul className={styles['people-list']} data-testid="people-list">
+      {renderedPeopleItems}
+    </ul>
+  );
 }
 
 export default PeopleList;

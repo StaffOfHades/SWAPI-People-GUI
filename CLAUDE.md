@@ -119,10 +119,12 @@ can't follow those packages' subpath `exports` maps otherwise. Component tests u
 `fetch-mock-jest`. Two separate Cypress e2e projects exist: one drives the built app directly, the
 other drives the library's Storybook build (`cypress.config.ts` in each, using
 `@nx/cypress`'s `nxE2EPreset`) — check which one is relevant when adding e2e coverage for a
-people-library component vs. app-level routing. Cypress specs assert on some hardcoded CSS-module
-class-name hashes (e.g. `PeopleList_people-list__qIgYG`); these are coupled to css-loader's
-hashing and will need updating whenever they drift from an unrelated style change — read the
-actual built output's class names rather than guessing.
+people-library component vs. app-level routing. Cypress specs target `[data-testid="..."]`
+selectors (`people-list`, `people-paginator`, `people-searchbar`, one per top-level component
+element) rather than CSS-module class names — those hashes shift whenever css-loader's hashing
+input changes (e.g. an unrelated style edit), which previously broke e2e selectors that had
+nothing to do with the change. Add a `data-testid` to any new top-level element a Cypress spec
+needs to target instead of reaching for its module-scoped class name.
 
 **Styling.** SCSS modules per component (`*.module.scss`), classnames joined via the `classnames`
 package rather than template literals.

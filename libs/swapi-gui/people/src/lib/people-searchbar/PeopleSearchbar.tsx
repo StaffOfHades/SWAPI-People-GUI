@@ -42,7 +42,7 @@ export function PeopleSearchbar(): React.JSX.Element {
   }
 
   return (
-    <form className={styles['people-searchbar']} onSubmit={handleSearch}>
+    <form className={styles['people-searchbar']} data-testid="people-searchbar" onSubmit={handleSearch}>
       <input disabled={isLoading} onChange={handleSearchChange} value={search} />
       <button disabled={canSearch} type="submit">
         Search

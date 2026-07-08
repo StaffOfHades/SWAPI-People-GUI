@@ -13,7 +13,7 @@ export function PeoplePaginator(): React.JSX.Element {
   const maxPage = usePeopleSelector(selectMaxPage);
 
   return (
-    <ul className={styles['people-paginator']}>
+    <ul className={styles['people-paginator']} data-testid="people-paginator">
       <li>
         Page <strong>{currentPage}</strong> of {maxPage}
       </li>
