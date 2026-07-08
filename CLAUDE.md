@@ -22,7 +22,13 @@ Package manager is **pnpm** (pinned via the `packageManager` field in `package.j
 - `pnpm exec nx test <project>` — run Jest unit tests for one project, e.g.
   `pnpm exec nx test swapi-gui-people`
 - `pnpm exec nx test <project> --testFile=<pattern>` — run a single spec file
-- `pnpm exec nx build swapi-gui` — production build (add `--prod` for the production config)
+- `pnpm exec nx build swapi-gui` — the build target is already a production build by default
+  (Nx sets `NODE_ENV=production` for the inferred `build` target regardless of flags, which is
+  what `apps/swapi-gui/webpack.config.js`'s `isProduction` check keys off to enable
+  `environment.prod.ts` file-replacement, content hashing, and minification/optimization — see
+  Architecture below). There is no separate `--prod`/`--configuration=production` to opt into: the
+  inferred target has no named `configurations` block (unlike the old `workspace.json`), so passing
+  `--configuration=production` is a silent no-op, not an error.
 
 **`.npmrc` sets `shamefully-hoist=true` — don't remove it.** Several packages in this toolchain
 (observed with Nx/Jest's own internals, e.g. `jest-circus`, `jest-runtime`, `@jest/core`,
