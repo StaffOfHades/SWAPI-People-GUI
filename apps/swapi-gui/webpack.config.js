@@ -1,0 +1,53 @@
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const { NxReactWebpackPlugin } = require('@nx/react/webpack-plugin');
+const { join } = require('path');
+
+const isProduction = process.env['NODE_ENV'] === 'production';
+
+module.exports = {
+  output: {
+    path: join(__dirname, '../../dist/apps/swapi-gui'),
+    clean: true,
+  },
+  devServer: {
+    port: 4200,
+    historyApiFallback: {
+      index: '/index.html',
+      disableDotRule: true,
+      htmlAcceptHeaders: ['text/html', 'application/xhtml+xml'],
+    },
+  },
+  plugins: [
+    new NxAppWebpackPlugin({
+      tsConfig: './tsconfig.app.json',
+      compiler: 'babel',
+      main: './src/main.tsx',
+      polyfills: './src/polyfills.ts',
+      index: './src/index.html',
+      baseHref: '/',
+      assets: ['./src/favicon.ico', './src/assets'],
+      styles: ['./src/styles.scss'],
+      // Mirrors the old workspace.json `production` configuration, which
+      // swapped in environment.prod.ts and turned on hashing/minification.
+      fileReplacements: isProduction
+        ? [
+            {
+              replace: './src/environments/environment.ts',
+              with: './src/environments/environment.prod.ts',
+            },
+          ]
+        : [],
+      outputHashing: isProduction ? 'all' : 'none',
+      optimization: isProduction,
+      extractLicenses: isProduction,
+      vendorChunk: !isProduction,
+      namedChunks: !isProduction,
+      sourceMap: !isProduction,
+    }),
+    new NxReactWebpackPlugin({
+      // Uncomment this line if you don't want to use SVGR
+      // See: https://react-svgr.com/
+      // svgr: false
+    }),
+  ],
+};

@@ -44,6 +44,7 @@
     "@babel/preset-env": "7.29.7",
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
+    "@eslint/js": "10.0.1",
     "@nx/cypress": "23.0.1",
     "@nx/eslint": "23.0.1",
     "@nx/eslint-plugin": "23.0.1",
@@ -54,10 +55,10 @@
     "@nx/web": "23.0.1",
     "@nx/webpack": "23.0.1",
     "@nx/workspace": "23.0.1",
-    "@storybook/addon-essentials": "8.6.14",
     "@storybook/react": "10.4.6",
     "@storybook/react-webpack5": "10.4.6",
     "@svgr/webpack": "^8.1.0",
+    "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.2",
     "@testing-library/user-event": "14.6.1",
@@ -69,6 +70,7 @@
     "@typescript-eslint/parser": "8.63.0",
     "babel-jest": "30.4.1",
     "babel-loader": "10.1.1",
+    "css-loader": "7.1.4",
     "cypress": "15.18.1",
     "dotenv": "8.2.0",
     "eslint": "10.6.0",
@@ -86,9 +88,13 @@
     "nx": "23.0.1",
     "prettier": "3.9.4",
     "redux-mock-store": "^1.5.4",
+    "sass": "^1.100.0",
+    "sass-loader": "16.0.8",
     "storybook": "10.4.6",
+    "style-loader": "4.0.0",
     "ts-node": "~9.1.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.63.0"
   },
   "packageManager": "pnpm@10.34.4+sha512.8768be55200ae3f2226b6527fcca2687e14bc4e5f12d7721a0f25da3df47915177058648db4177baf348120fa0ba2752d8d8d93f6beaf1fe64ae18da8de961af"
 }

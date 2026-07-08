@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "swapi-gui-people",
+  "root": "libs/swapi-gui/people",
+  "sourceRoot": "libs/swapi-gui/people/src",
+  "projectType": "library",
+  "tags": []
+}
