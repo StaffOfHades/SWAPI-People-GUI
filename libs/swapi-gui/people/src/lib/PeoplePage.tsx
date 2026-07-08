@@ -10,7 +10,7 @@ export interface PeoplePageProps {
   className?: string;
 }
 
-export const PeoplePage: FunctionComponent<PeoplePageProps> = ({ className }): JSX.Element => (
+export const PeoplePage: FunctionComponent<PeoplePageProps> = ({ className }): React.JSX.Element => (
   <div className={classNames('People', className)}>
     <PeopleSearchbar />
     <PeopleList />

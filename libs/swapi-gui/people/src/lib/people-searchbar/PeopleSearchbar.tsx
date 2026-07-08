@@ -11,7 +11,7 @@ import {
 import styles from './PeopleSearchbar.module.scss';
 import { usePeopleDispatch, usePeopleSelector } from '../hooks';
 
-export function PeopleSearchbar(): JSX.Element {
+export function PeopleSearchbar(): React.JSX.Element {
   const dispatch = usePeopleDispatch();
   const loadingState = usePeopleSelector((state) => state[PeopleFeatureKey].loading);
   const search = usePeopleSelector((state) => state[PeopleFeatureKey].search);

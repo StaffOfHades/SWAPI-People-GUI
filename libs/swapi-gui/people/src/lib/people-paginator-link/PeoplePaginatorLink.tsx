@@ -17,6 +17,7 @@ export enum PeoplePaginatorLinkType {
 }
 
 export interface PeoplePaginatorLinkProps {
+  children?: React.ReactNode;
   loading: LoadingState;
   maxPage: number;
   page: number;

@@ -5,7 +5,7 @@ import { PeoplePaginatorLink, PeoplePaginatorLinkType } from '../people-paginato
 import styles from './PeoplePaginator.module.scss';
 import { usePeopleSelector } from '../hooks';
 
-export function PeoplePaginator(): JSX.Element {
+export function PeoplePaginator(): React.JSX.Element {
   const loadingState = usePeopleSelector((state) => state[PeopleFeatureKey].loading);
   const nextURL = usePeopleSelector((state) => state[PeopleFeatureKey].next);
   const previousURL = usePeopleSelector((state) => state[PeopleFeatureKey].previous);

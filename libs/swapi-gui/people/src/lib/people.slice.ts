@@ -65,7 +65,7 @@ export interface PartialRootState {
 
 /* Entity Adapter */
 
-export const peopleAdapter = createEntityAdapter<Person>({
+export const peopleAdapter = createEntityAdapter<Person, string>({
   selectId: (person) => person.url,
   sortComparer: (left, right) =>
     left.url.length === right.url.length

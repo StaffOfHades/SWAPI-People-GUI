@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Link, Route, Routes } from 'react-router-dom';
 import { PeoplePage } from '@teachable/swapi-gui/people';
+import type { JSX } from 'react';
 
 import styles from './App.module.scss';
 
