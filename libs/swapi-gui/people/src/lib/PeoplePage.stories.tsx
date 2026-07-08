@@ -21,7 +21,6 @@ const pageUrl = 'http://swapi.dev/api/people/?page=1';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const storyboardActionLogger: Middleware<unknown, RootState> = () => (next) => (action: any) => {
-  // eslint-disable-next-line no-console
   console.log('People Slice', action);
   return next(action);
 };

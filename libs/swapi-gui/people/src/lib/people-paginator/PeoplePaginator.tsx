@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React from 'react';
 
 import { PeopleFeatureKey, selectMaxPage } from '../people.slice';
 import { PeoplePaginatorLink, PeoplePaginatorLinkType } from '../people-paginator-link';

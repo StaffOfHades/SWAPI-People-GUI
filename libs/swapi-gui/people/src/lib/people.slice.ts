@@ -24,7 +24,6 @@ export interface FetchPeopleOptions {
 }
 
 export interface Person {
-  /* eslint-disable camelcase */
   birth_year: string;
   created: string | Date;
   edited: string | Date;

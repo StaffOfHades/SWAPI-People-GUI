@@ -3,10 +3,12 @@ describe('swapi-gui-people: PeoplePaginator component', () => {
     const count = 12;
     const perPage = 4;
 
-    const pages = Math.ceil(count / perPage);
-
     cy.visit(`/iframe.html?id=peoplepaginator--primary&args=count:${count};perPage:${perPage}`);
-    cy.get(':nth-child(3) > button').click().click().should('be.disabled');
-    cy.get(':nth-child(2) > button').click().click().should('be.disabled');
+    cy.get(':nth-child(3) > button').click();
+    cy.get(':nth-child(3) > button').click();
+    cy.get(':nth-child(3) > button').should('be.disabled');
+    cy.get(':nth-child(2) > button').click();
+    cy.get(':nth-child(2) > button').click();
+    cy.get(':nth-child(2) > button').should('be.disabled');
   });
 });

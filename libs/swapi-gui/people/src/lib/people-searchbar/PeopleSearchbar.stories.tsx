@@ -43,7 +43,6 @@ function PeopleSearchbarStory({ loading: isLoading, peopleNames }: PeopleSearchb
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    // eslint-disable-next-line no-console
     console.log('People Slice', action);
     if (setSearchTerm.match(action)) {
       setSearch(action.payload);

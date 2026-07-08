@@ -32,7 +32,8 @@ describe('swapi-gui', () => {
 
     cy.fixture('people-page-2.json').as('peoplePage2');
 
-    cy.get(':nth-child(3) > button').click().click();
+    cy.get(':nth-child(3) > button').click();
+    cy.get(':nth-child(3) > button').click();
 
     cy.get('.PeopleList_people-list__1_L3M > :nth-child(1)').should('contain', 'Loading');
 

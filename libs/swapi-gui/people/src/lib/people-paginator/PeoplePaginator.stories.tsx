@@ -41,7 +41,6 @@ function PeoplePaginatorStory({ count, loading: isLoading, perPage }: PeoplePagi
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    // eslint-disable-next-line no-console
     console.log('People Slice', action);
     if (decreasePage.match(action)) {
       setPage(page - 1);
