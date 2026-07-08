@@ -1,10 +1,9 @@
-import { Meta, Story } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
 import { Provider } from 'react-redux';
-import React, { useEffect, useState } from 'react';
-import { action } from '@storybook/addon-actions';
+import { useEffect, useState } from 'react';
 import configureStore from 'redux-mock-store';
 import fetchMock from 'fetch-mock';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 
 import {
   LoadingState,
@@ -17,25 +16,14 @@ import { PeoplePaginator } from './PeoplePaginator';
 
 const mockStore = configureStore([thunkMiddleware]);
 const pageUrl = 'http://swapi.dev/api/people/?page=1';
-const peopleSliceAction = action('People Slice');
-
-export default {
-  component: PeoplePaginator,
-  title: 'PeoplePaginator',
-} as Meta;
 
 interface PeoplePaginatorStoryProps {
   count: number;
-  loadine: number;
+  loading: boolean;
+  perPage: number;
 }
 
-const PeoplePaginatorStory: Story<PeoplePaginatorStoryProps> = ({
-  children,
-  count,
-  loading: isLoading,
-  perPage,
-  ...args
-}) => {
+function PeoplePaginatorStory({ count, loading: isLoading, perPage }: PeoplePaginatorStoryProps) {
   const [page, setPage] = useState(initialPeopleState.page);
 
   const loading = isLoading ? LoadingState.Pending : LoadingState.Idle;
@@ -53,7 +41,8 @@ const PeoplePaginatorStory: Story<PeoplePaginatorStoryProps> = ({
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    peopleSliceAction(action);
+    // eslint-disable-next-line no-console
+    console.log('People Slice', action);
     if (decreasePage.match(action)) {
       setPage(page - 1);
     } else if (increasePage.match(action)) {
@@ -78,31 +67,40 @@ const PeoplePaginatorStory: Story<PeoplePaginatorStoryProps> = ({
 
   return (
     <Provider store={store}>
-      <PeoplePaginator {...args} />
+      <PeoplePaginator />
     </Provider>
   );
-};
+}
 
-export const Primary = PeoplePaginatorStory.bind({});
-Primary.argTypes = {
-  count: {
-    description: 'The number of people in total',
-    control: { type: 'number', min: 1 },
-    name: 'Count',
+const meta: Meta<typeof PeoplePaginatorStory> = {
+  component: PeoplePaginatorStory,
+  title: 'PeoplePaginator',
+};
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {
+  argTypes: {
+    count: {
+      description: 'The number of people in total',
+      control: { type: 'number', min: 1 },
+      name: 'Count',
+    },
+    loading: {
+      description: 'Whether the component is in a loading state',
+      control: { type: 'boolean' },
+      name: 'Loading',
+    },
+    perPage: {
+      description: 'The number of people to show per page',
+      control: { type: 'number', min: 1 },
+      name: 'Per Page',
+    },
   },
-  loading: {
-    description: 'Whether the component is in a loading state',
-    control: { type: 'boolean' },
-    name: 'Loading',
-  },
-  perPage: {
-    description: 'The number of people to show per page',
-    control: { type: 'number', min: 1 },
-    name: 'Per Page',
+  args: {
+    count: initialPeopleState.perPage,
+    loading: initialPeopleState.loading === LoadingState.Pending,
+    perPage: initialPeopleState.perPage,
   },
 };
-Primary.args = {
-  count: initialPeopleState.perPage,
-  loading: initialPeopleState.loading === LoadingState.Pending,
-  perPage: initialPeopleState.perPage,
-} as PeoplePaginatorStoryProps;

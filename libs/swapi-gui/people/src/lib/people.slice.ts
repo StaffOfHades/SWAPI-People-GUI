@@ -58,7 +58,7 @@ export interface InitialState extends Omit<PeopleList, 'results'> {
   search: string;
 }
 
-export interface PeopleState extends EntityState<Person>, InitialState {}
+export interface PeopleState extends EntityState<Person, string>, InitialState {}
 
 export interface PartialRootState {
   [PeopleFeatureKey]: PeopleState;

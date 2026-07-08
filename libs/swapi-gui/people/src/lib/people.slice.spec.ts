@@ -1,6 +1,6 @@
 import configureStore from 'redux-mock-store';
 import fetchMock from 'fetch-mock-jest';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 
 import {
   PeopleFeatureKey,

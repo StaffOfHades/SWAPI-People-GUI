@@ -5,6 +5,10 @@
 /tmp
 /out-tsc
 
+# Nx cache/daemon files
+.nx/cache
+.nx/workspace-data
+
 # dependencies
 /node_modules
 

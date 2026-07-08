@@ -1,5 +1,5 @@
 import { Provider } from 'react-redux';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { StrictMode } from 'react';
 import { fetchPeoplePage } from '@teachable/swapi-gui/people';
 
@@ -8,11 +8,13 @@ import store from './store';
 
 store.dispatch(fetchPeoplePage({ pageUrl: 'http://swapi.dev/api/people/?page=1' }));
 
-ReactDOM.render(
+const container = document.getElementById('root') as HTMLElement;
+const root = createRoot(container);
+
+root.render(
   <StrictMode>
     <Provider store={store}>
       <App />
     </Provider>
-  </StrictMode>,
-  document.getElementById('root')
+  </StrictMode>
 );

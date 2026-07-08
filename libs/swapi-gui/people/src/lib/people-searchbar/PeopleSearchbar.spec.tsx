@@ -3,7 +3,7 @@ import configureStore from 'redux-mock-store';
 import { getByDisplayValue, getByText } from '@testing-library/dom';
 import fetchMock from 'fetch-mock-jest';
 import { render, waitFor } from '@testing-library/react';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 import userEvent from '@testing-library/user-event';
 
 import {

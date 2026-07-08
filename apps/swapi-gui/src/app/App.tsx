@@ -1,6 +1,5 @@
-import { BrowserRouter as Router, Link, Route, Switch } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Route, Routes } from 'react-router-dom';
 import { PeoplePage } from '@teachable/swapi-gui/people';
-import React from 'react';
 
 import styles from './App.module.scss';
 
@@ -17,11 +16,9 @@ export function App(): JSX.Element {
             </li>
           </ul>
 
-          <Switch>
-            <Route exact path="/">
-              <PeoplePage className={styles['App-content']} />
-            </Route>
-          </Switch>
+          <Routes>
+            <Route path="/" element={<PeoplePage className={styles['App-content']} />} />
+          </Routes>
         </div>
       </Router>
     </div>

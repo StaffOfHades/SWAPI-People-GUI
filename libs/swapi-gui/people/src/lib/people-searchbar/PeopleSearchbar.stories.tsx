@@ -1,10 +1,9 @@
-import { Meta, Story } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
 import { Provider } from 'react-redux';
-import React, { useEffect, useState } from 'react';
-import { action } from '@storybook/addon-actions';
+import { useEffect, useState } from 'react';
 import configureStore from 'redux-mock-store';
 import fetchMock from 'fetch-mock';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 
 import {
   LoadingState,
@@ -17,24 +16,13 @@ import { PeopleSearchbar } from './PeopleSearchbar';
 
 const mockStore = configureStore([thunkMiddleware]);
 const pageUrl = 'http://swapi.dev/api/people/?page=1';
-const peopleSliceAction = action('People Slice');
-
-export default {
-  component: PeopleSearchbar,
-  title: 'PeopleSearchbar',
-} as Meta;
 
 interface PeopleSearchbarStoryProps {
   loading: boolean;
   peopleNames: Array<string>;
 }
 
-const PeopleSearchbarStory: Story<PeopleSearchbarStoryProps> = ({
-  children,
-  loading: isLoading,
-  peopleNames,
-  ...args
-}) => {
+function PeopleSearchbarStory({ loading: isLoading, peopleNames }: PeopleSearchbarStoryProps) {
   const [search, setSearch] = useState(initialPeopleState.search);
 
   const loading = isLoading ? LoadingState.Pending : LoadingState.Idle;
@@ -55,7 +43,8 @@ const PeopleSearchbarStory: Story<PeopleSearchbarStoryProps> = ({
 
   const unsubscribe = store.subscribe(() => {
     const action = store.getActions().slice(-1)[0];
-    peopleSliceAction(action);
+    // eslint-disable-next-line no-console
+    console.log('People Slice', action);
     if (setSearchTerm.match(action)) {
       setSearch(action.payload);
     }
@@ -79,25 +68,34 @@ const PeopleSearchbarStory: Story<PeopleSearchbarStoryProps> = ({
 
   return (
     <Provider store={store}>
-      <PeopleSearchbar {...args} />
+      <PeopleSearchbar />
     </Provider>
   );
-};
+}
 
-export const Primary = PeopleSearchbarStory.bind({});
-Primary.argTypes = {
-  loading: {
-    description: 'Whether the component is in a loading state',
-    control: { type: 'boolean' },
-    name: 'Loading',
+const meta: Meta<typeof PeopleSearchbarStory> = {
+  component: PeopleSearchbarStory,
+  title: 'PeopleSearchbar',
+};
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {
+  argTypes: {
+    loading: {
+      description: 'Whether the component is in a loading state',
+      control: { type: 'boolean' },
+      name: 'Loading',
+    },
+    peopleNames: {
+      description: 'The names of the people to show',
+      control: { type: 'object' },
+      name: 'People',
+    },
   },
-  peopleNames: {
-    description: 'The names of the people to show',
-    control: { type: 'object' },
-    name: 'People',
+  args: {
+    loading: initialPeopleState.loading === LoadingState.Pending,
+    peopleNames: ['Luke Skywalker', 'C-3PO', 'R2-D2'],
   },
 };
-Primary.args = {
-  loading: initialPeopleState.loading === LoadingState.Pending,
-  peopleNames: ['Luke Skywalker', 'C-3PO', 'R2-D2'],
-} as PeopleSearchbarStoryProps;
