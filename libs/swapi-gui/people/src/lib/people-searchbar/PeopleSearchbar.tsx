@@ -11,7 +11,7 @@ import {
 import styles from './PeopleSearchbar.module.scss';
 import { usePeopleDispatch, usePeopleSelector } from '../hooks';
 
-export function PeopleSearchbar(): JSX.Element {
+export function PeopleSearchbar(): React.JSX.Element {
   const dispatch = usePeopleDispatch();
   const loadingState = usePeopleSelector((state) => state[PeopleFeatureKey].loading);
   const search = usePeopleSelector((state) => state[PeopleFeatureKey].search);
@@ -24,7 +24,7 @@ export function PeopleSearchbar(): JSX.Element {
     if (loadingState === LoadingState.Pending) return;
     dispatch(setPage(1));
     dispatch(resetPeople());
-    dispatch(fetchPeoplePage({ pageUrl: 'http://swapi.dev/api/people/?page=1', search }));
+    dispatch(fetchPeoplePage({ pageUrl: 'https://swapi.dev/api/people/?page=1', search }));
   }
 
   function handleSearchChange({
@@ -38,11 +38,11 @@ export function PeopleSearchbar(): JSX.Element {
     dispatch(setSearchTerm(''));
     dispatch(setPage(1));
     dispatch(resetPeople());
-    dispatch(fetchPeoplePage({ pageUrl: 'http://swapi.dev/api/people/?page=1' }));
+    dispatch(fetchPeoplePage({ pageUrl: 'https://swapi.dev/api/people/?page=1' }));
   }
 
   return (
-    <form className={styles['people-searchbar']} onSubmit={handleSearch}>
+    <form className={styles['people-searchbar']} data-testid="people-searchbar" onSubmit={handleSearch}>
       <input disabled={isLoading} onChange={handleSearchChange} value={search} />
       <button disabled={canSearch} type="submit">
         Search

@@ -1,10 +1,20 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "sourceMap": false,
-    "outDir": "../../dist/out-tsc",
+    "outDir": "out-tsc/cypress",
     "allowJs": true,
-    "types": ["cypress", "node"]
+    "types": ["cypress", "node"],
+    "sourceMap": false
   },
-  "include": ["src/**/*.ts", "src/**/*.js"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.js",
+    "cypress.config.ts",
+    "src/**/*.cy.ts",
+    "src/**/*.cy.tsx",
+    "src/**/*.cy.js",
+    "src/**/*.cy.jsx",
+    "src/**/*.d.ts"
+  ],
+  "exclude": ["out-tsc", "test-output", "eslint.config.js", "eslint.config.cjs", "eslint.config.mjs"]
 }

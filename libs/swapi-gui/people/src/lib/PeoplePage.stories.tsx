@@ -1,8 +1,8 @@
-import { Meta, Story } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { action } from 'storybook/actions';
 import { Middleware } from 'redux';
 import { Provider } from 'react-redux';
-import React, { useEffect, useState } from 'react';
-import { action } from '@storybook/addon-actions';
+import { useEffect, useState } from 'react';
 import { configureStore } from '@reduxjs/toolkit';
 import fetchMock from 'fetch-mock';
 
@@ -18,10 +18,11 @@ import {
 import { PeoplePage } from './PeoplePage';
 import { RootState, usePeopleDispatch, usePeopleSelector } from './hooks';
 
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 const peopleSliceAction = action('People Slice');
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
 
-const storyboardActionLogger: Middleware<unknown, RootState> = (storeApi) => (next) => (action) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const storyboardActionLogger: Middleware<unknown, RootState> = () => (next) => (action: any) => {
   peopleSliceAction(action);
   return next(action);
 };
@@ -33,31 +34,13 @@ const store = configureStore({
   },
 });
 
-export default {
-  component: PeoplePage,
-  decorators: [
-    (Story) => (
-      <Provider store={store}>
-        <Story />
-      </Provider>
-    ),
-  ],
-  title: 'PeoplePage',
-} as Meta;
-
 interface PeoplePageStoryProps {
   loading: boolean;
   perPage: number;
   peopleNames: Array<string>;
 }
 
-const PeoplePageStory: Story<PeoplePageStoryProps> = ({
-  children,
-  loading: isLoading,
-  perPage,
-  peopleNames,
-  ...args
-}) => {
+function PeoplePageStory({ loading: isLoading, perPage, peopleNames }: PeoplePageStoryProps) {
   const count = usePeopleSelector((state) => state[PeopleFeatureKey].count);
   const dispatch = usePeopleDispatch();
   const [people, setPeople] = useState([]);
@@ -74,7 +57,7 @@ const PeoplePageStory: Story<PeoplePageStoryProps> = ({
   useEffect(() => {
     const generatedPeople = peopleNames.map((name, index) => ({
       name,
-      url: `http://swapi.dev/api/people/${index}`,
+      url: `https://swapi.dev/api/people/${index}`,
     }));
     setPeople(generatedPeople);
     dispatch(
@@ -125,29 +108,45 @@ const PeoplePageStory: Story<PeoplePageStoryProps> = ({
     }
   }, [count, dispatch, people, search]);
 
-  return <PeoplePage {...args} />;
-};
+  return <PeoplePage />;
+}
 
-export const Primary = PeoplePageStory.bind({});
-Primary.argTypes = {
-  loading: {
-    description: 'Whether the component is in a loading state',
-    control: { type: 'boolean' },
-    name: 'Loading',
+const meta: Meta<typeof PeoplePageStory> = {
+  component: PeoplePageStory,
+  decorators: [
+    (Story) => (
+      <Provider store={store}>
+        <Story />
+      </Provider>
+    ),
+  ],
+  title: 'PeoplePage',
+};
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {
+  argTypes: {
+    loading: {
+      description: 'Whether the component is in a loading state',
+      control: { type: 'boolean' },
+      name: 'Loading',
+    },
+    perPage: {
+      description: 'The number of people to show per page',
+      control: { type: 'number', min: 1 },
+      name: 'Per Page',
+    },
+    peopleNames: {
+      description: 'The names of the people to show',
+      control: { type: 'object' },
+      name: 'People',
+    },
   },
-  perPage: {
-    description: 'The number of people to show per page',
-    control: { type: 'number', min: 1 },
-    name: 'Per Page',
-  },
-  peopleNames: {
-    description: 'The names of the people to show',
-    control: { type: 'object' },
-    name: 'People',
+  args: {
+    loading: initialPeopleState.loading === LoadingState.Pending,
+    perPage: initialPeopleState.perPage,
+    peopleNames: ['Luke Skywalker', 'C-3PO', 'R2-D2'],
   },
 };
-Primary.args = {
-  loading: initialPeopleState.loading === LoadingState.Pending,
-  perPage: initialPeopleState.perPage,
-  peopleNames: ['Luke Skywalker', 'C-3PO', 'R2-D2'],
-} as PeoplePageStoryProps;

@@ -4,6 +4,12 @@
 /dist
 /tmp
 /out-tsc
+storybook-static
+test-output
+
+# Nx cache/daemon files
+.nx/cache
+.nx/workspace-data
 
 # dependencies
 /node_modules

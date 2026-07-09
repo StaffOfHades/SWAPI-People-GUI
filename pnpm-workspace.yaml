@@ -1,0 +1,10 @@
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
+  cypress: true
+  document-register-element: true
+  esbuild: true
+  less: true
+  nx: true
+  unrs-resolver: true

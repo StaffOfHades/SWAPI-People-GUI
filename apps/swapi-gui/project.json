@@ -1,0 +1,8 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "swapi-gui",
+  "root": "apps/swapi-gui",
+  "sourceRoot": "apps/swapi-gui/src",
+  "projectType": "application",
+  "tags": []
+}

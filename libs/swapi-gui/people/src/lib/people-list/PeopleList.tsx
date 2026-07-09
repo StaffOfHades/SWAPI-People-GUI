@@ -5,20 +5,20 @@ import { PeopleListItem } from '../people-list-item';
 import styles from './PeopleList.module.scss';
 import { usePeopleSelector } from '../hooks';
 
-export function PeopleList(): JSX.Element {
+export function PeopleList(): React.JSX.Element {
   const loadingState = usePeopleSelector((state) => state[PeopleFeatureKey].loading);
   const people = usePeopleSelector(selectPeoplePage);
   const perPage = usePeopleSelector((state) => state[PeopleFeatureKey].perPage);
 
   if (loadingState === LoadingState.Pending) {
-    const spacers: Array<JSX.Element> = [];
+    const spacers: Array<React.JSX.Element> = [];
     let index = 0;
     while (index < perPage - 1) {
       spacers.push(<li key={index}>&#160;</li>);
       index += 1;
     }
     return (
-      <ul className={styles['people-list']}>
+      <ul className={styles['people-list']} data-testid="people-list">
         <li className="loader">...Loading</li>
         {spacers}
       </ul>
@@ -36,7 +36,11 @@ export function PeopleList(): JSX.Element {
     key += 1;
   }
 
-  return <ul className={styles['people-list']}>{renderedPeopleItems}</ul>;
+  return (
+    <ul className={styles['people-list']} data-testid="people-list">
+      {renderedPeopleItems}
+    </ul>
+  );
 }
 
 export default PeopleList;

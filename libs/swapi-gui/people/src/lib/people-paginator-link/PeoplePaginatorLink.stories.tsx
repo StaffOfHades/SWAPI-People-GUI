@@ -1,20 +1,16 @@
-import { Meta, Story } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { action } from 'storybook/actions';
 import { Provider, connect } from 'react-redux';
-import React, { useEffect, useState } from 'react';
-import { action } from '@storybook/addon-actions';
+import { useEffect } from 'react';
 import configureStore from 'redux-mock-store';
 import fetchMock from 'fetch-mock';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 
 import {
   LoadingState,
   PartialRootState,
   PeopleFeatureKey,
-  decreasePage,
-  fetchPeoplePage,
-  increasePage,
   initialPeopleState,
-  peopleAdapter,
   selectMaxPage,
 } from '../people.slice';
 import {
@@ -31,38 +27,26 @@ function mapStateToProps(state: PartialRootState) {
   };
 }
 
+// react-redux v9 still supports connect() -- left untouched by this migration.
 const PeoplePaginatorLink = connect(mapStateToProps)(BasePeoplePaginatorLink);
 const count = Number.MAX_VALUE;
 const mockStore = configureStore([thunkMiddleware]);
+const pageUrl = 'https://swapi.dev/api/people/?page=1';
 const peopleSliceAction = action('People Slice');
-const pageUrl = 'http://swapi.dev/api/people/?page=1';
-
-export default {
-  component: PeoplePaginatorLink,
-  decorators: [
-    (Story) => (
-      <ul className={PeoplePaginatorStyles['people-paginator']}>
-        <Story />
-      </ul>
-    ),
-  ],
-  title: 'PeoplePaginatorLink',
-} as Meta;
 
 interface PeoplePaginatorLinkStoryProps {
   loading: boolean;
   label: string;
+  page: number;
   type?: PeoplePaginatorLinkType;
 }
 
-const PeoplePaginatorLinkStory: Story<PeoplePaginatorLinkStoryProps> = ({
-  children,
+function PeoplePaginatorLinkStory({
   label,
   loading: isLoading,
   page,
   type,
-  ...args
-}) => {
+}: PeoplePaginatorLinkStoryProps) {
   const loading = isLoading ? LoadingState.Pending : LoadingState.Idle;
 
   const store = mockStore({
@@ -99,15 +83,29 @@ const PeoplePaginatorLinkStory: Story<PeoplePaginatorLinkStoryProps> = ({
 
   return (
     <Provider store={store}>
-      <PeoplePaginatorLink pageUrl={pageUrl} type={type} {...args}>
+      <PeoplePaginatorLink pageUrl={pageUrl} type={type}>
         {label}
       </PeoplePaginatorLink>
     </Provider>
   );
-};
+}
 
-const Primary = PeoplePaginatorLinkStory.bind({});
-Primary.argTypes = {
+const meta: Meta<typeof PeoplePaginatorLinkStory> = {
+  component: PeoplePaginatorLinkStory,
+  decorators: [
+    (Story) => (
+      <ul className={PeoplePaginatorStyles['people-paginator']}>
+        <Story />
+      </ul>
+    ),
+  ],
+  title: 'PeoplePaginatorLink',
+};
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const primaryArgTypes = {
   label: {
     description: 'The text contents of the button',
     control: { type: 'text' },
@@ -130,51 +128,57 @@ Primary.argTypes = {
     name: 'Type',
   },
 };
-Primary.args = {
-  label: 'Link',
-  loading: initialPeopleState.loading === LoadingState.Pending,
-  page: initialPeopleState.page,
-  type: undefined,
-} as PeoplePaginatorLinkStoryProps;
 
-export const Previous = PeoplePaginatorLinkStory.bind({});
-Previous.argTypes = {
-  ...Primary.argTypes,
-  type: {
-    ...Primary.argTypes.type,
-    control: false,
-    table: {
-      disable: true,
-    },
+export const Primary: Story = {
+  argTypes: primaryArgTypes,
+  args: {
+    label: 'Link',
+    loading: initialPeopleState.loading === LoadingState.Pending,
+    page: initialPeopleState.page,
+    type: undefined,
   },
 };
-Previous.args = {
-  ...Primary.args,
-  page: 2,
-  label: 'Previous',
-  type: PeoplePaginatorLinkType.Previous,
-} as PeoplePaginatorLinkStoryProps;
 
-export const Next = PeoplePaginatorLinkStory.bind({});
-Next.argTypes = {
-  ...Primary.argTypes,
-  page: {
-    ...Primary.argTypes.page,
-    control: false,
-    table: {
-      disable: true,
+export const Previous: Story = {
+  argTypes: {
+    ...primaryArgTypes,
+    type: {
+      ...primaryArgTypes.type,
+      control: false,
+      table: {
+        disable: true,
+      },
     },
   },
-  type: {
-    ...Primary.argTypes.type,
-    control: false,
-    table: {
-      disable: true,
-    },
+  args: {
+    ...Primary.args,
+    page: 2,
+    label: 'Previous',
+    type: PeoplePaginatorLinkType.Previous,
   },
 };
-Next.args = {
-  ...Primary.args,
-  label: 'Next',
-  type: PeoplePaginatorLinkType.Next,
-} as PeoplePaginatorLinkStoryProps;
+
+export const Next: Story = {
+  argTypes: {
+    ...primaryArgTypes,
+    page: {
+      ...primaryArgTypes.page,
+      control: false,
+      table: {
+        disable: true,
+      },
+    },
+    type: {
+      ...primaryArgTypes.type,
+      control: false,
+      table: {
+        disable: true,
+      },
+    },
+  },
+  args: {
+    ...Primary.args,
+    label: 'Next',
+    type: PeoplePaginatorLinkType.Next,
+  },
+};

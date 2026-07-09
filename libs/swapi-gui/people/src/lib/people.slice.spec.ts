@@ -1,6 +1,6 @@
 import configureStore from 'redux-mock-store';
 import fetchMock from 'fetch-mock-jest';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 
 import {
   PeopleFeatureKey,
@@ -19,15 +19,15 @@ describe('people slice', () => {
   const people = [
     {
       name: 'Luke Skywalker',
-      url: 'http://swapi.dev/api/people/1/',
+      url: 'https://swapi.dev/api/people/1/',
     },
     {
       name: 'C-3PO',
-      url: 'http://swapi.dev/api/people/2/',
+      url: 'https://swapi.dev/api/people/2/',
     },
     {
       name: 'R2-D2',
-      url: 'http://swapi.dev/api/people/3/',
+      url: 'https://swapi.dev/api/people/3/',
     },
   ];
   describe('when using peopleReducer', () => {
@@ -78,12 +78,12 @@ describe('people slice', () => {
   });
   describe('when using async thunk', () => {
     const mockStore = configureStore([thunkMiddleware]);
-    const url = 'http://swapi.dev/api/people/?page=1';
+    const url = 'https://swapi.dev/api/people/?page=1';
     afterEach(() => fetchMock.reset());
     test('should properly handle fetch & set returned data', async () => {
       const data = {
         count: 82,
-        next: 'http://swapi.dev/api/people/?page=2',
+        next: 'https://swapi.dev/api/people/?page=2',
         previous: null,
         results: people.slice(0, 1),
       };

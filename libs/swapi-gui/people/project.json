@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "swapi-gui-people",
+  "root": "libs/swapi-gui/people",
+  "sourceRoot": "libs/swapi-gui/people/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "storybook": {
+      "options": {
+        "args": "--port 4400"
+      }
+    },
+    "static-storybook": {
+      "options": {
+        "port": 4400
+      }
+    }
+  }
+}

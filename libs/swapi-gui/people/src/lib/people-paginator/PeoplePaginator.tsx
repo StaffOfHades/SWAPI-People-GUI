@@ -1,11 +1,11 @@
-import React, { FunctionComponent } from 'react';
+import React from 'react';
 
 import { PeopleFeatureKey, selectMaxPage } from '../people.slice';
 import { PeoplePaginatorLink, PeoplePaginatorLinkType } from '../people-paginator-link';
 import styles from './PeoplePaginator.module.scss';
 import { usePeopleSelector } from '../hooks';
 
-export function PeoplePaginator(): JSX.Element {
+export function PeoplePaginator(): React.JSX.Element {
   const loadingState = usePeopleSelector((state) => state[PeopleFeatureKey].loading);
   const nextURL = usePeopleSelector((state) => state[PeopleFeatureKey].next);
   const previousURL = usePeopleSelector((state) => state[PeopleFeatureKey].previous);
@@ -13,7 +13,7 @@ export function PeoplePaginator(): JSX.Element {
   const maxPage = usePeopleSelector(selectMaxPage);
 
   return (
-    <ul className={styles['people-paginator']}>
+    <ul className={styles['people-paginator']} data-testid="people-paginator">
       <li>
         Page <strong>{currentPage}</strong> of {maxPage}
       </li>

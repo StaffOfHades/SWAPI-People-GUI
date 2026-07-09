@@ -3,7 +3,7 @@ import configureStore from 'redux-mock-store';
 import { getByText, queryByText } from '@testing-library/dom';
 import fetchMock from 'fetch-mock-jest';
 import { render, waitFor } from '@testing-library/react';
-import thunkMiddleware from 'redux-thunk';
+import { thunk as thunkMiddleware } from 'redux-thunk';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -33,19 +33,19 @@ function mapStateToProps(state: PartialRootState) {
 const PeoplePaginatorLink = connect(mapStateToProps)(BasePeoplePaginatorLink);
 
 describe('PeoplePaginatorLink', () => {
-  const pageUrl = 'http://swapi.dev/api/people/?page=1';
+  const pageUrl = 'https://swapi.dev/api/people/?page=1';
   const people = [
     {
       name: 'Luke Skywalker',
-      url: 'http://swapi.dev/api/people/1/',
+      url: 'https://swapi.dev/api/people/1/',
     },
     {
       name: 'C-3PO',
-      url: 'http://swapi.dev/api/people/2/',
+      url: 'https://swapi.dev/api/people/2/',
     },
     {
       name: 'R2-D2',
-      url: 'http://swapi.dev/api/people/3/',
+      url: 'https://swapi.dev/api/people/3/',
     },
   ];
   const query = { pageUrl };
@@ -178,7 +178,7 @@ describe('PeoplePaginatorLink', () => {
         fulfilledFetchPeoplePage,
       ]);
     });
-    test('should only fire increment page action if data is loaded', () => {
+    test('should only fire increment page action if data is loaded', async () => {
       const store = mockStore({ [PeopleFeatureKey]: { ...modifiedState, count: 3, perPage: 1 } });
 
       const { container } = render(
@@ -189,7 +189,7 @@ describe('PeoplePaginatorLink', () => {
         </Provider>
       );
 
-      userEvent.click(getByText(container, text));
+      await userEvent.click(getByText(container, text));
 
       const actions = store.getActions();
       expect(actions).toEqual([increasePage()]);
@@ -199,7 +199,7 @@ describe('PeoplePaginatorLink', () => {
     const mockStore = configureStore([thunkMiddleware]);
     const text = 'previous';
 
-    test('should fire decrement page action', () => {
+    test('should fire decrement page action', async () => {
       const store = mockStore({
         [PeopleFeatureKey]: { ...modifiedState, count: 3, page: 2, perPage: 1 },
       });
@@ -212,7 +212,7 @@ describe('PeoplePaginatorLink', () => {
         </Provider>
       );
 
-      userEvent.click(getByText(container, text));
+      await userEvent.click(getByText(container, text));
 
       const actions = store.getActions();
       expect(actions).toEqual([decreasePage()]);

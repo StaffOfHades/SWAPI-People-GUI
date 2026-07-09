@@ -27,7 +27,7 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Retrivies repository from remote server
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -35,16 +35,22 @@ jobs:
         run: git fetch origin master
 
       # Sets-up node-js environment
-      - name: Use Node.js 14
-        uses: actions/setup-node@v2
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: '14'
+          node-version: '22'
+
+      # Node 22 ships Corepack; this activates the pnpm version pinned in package.json
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
 
       # Retrivies project dependencies
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Runs units tests
-      - run: npx nx affected:test
+      - run: pnpm run affected:test
 
-      # Runs 2e2 tests
-      - run: npx nx affected:e2e
+      # Runs e2e tests. Node 18's OpenSSL 3 legacy-provider workaround (needed by the old
+      # webpack 4 pipeline in @nrwl/web@12.3.3) is no longer required now that the Nx/webpack
+      # toolchain is current -- verified via a real `nx build`/`nx e2e` run with NODE_OPTIONS unset.
+      - run: pnpm run affected:e2e

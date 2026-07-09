@@ -1,6 +1,5 @@
-import { Meta, Story } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
 import { Provider } from 'react-redux';
-import React from 'react';
 import configureStore from 'redux-mock-store';
 
 import { PeopleFeatureKey, initialPeopleState, peopleAdapter } from '../people.slice';
@@ -9,8 +8,24 @@ import { PeopleListStyles } from '../people-list';
 
 const mockStore = configureStore();
 
-export default {
-  component: PeopleListItem,
+interface PeopleListItemStoryProps {
+  name: string;
+}
+
+function PeopleListItemStory({ name }: PeopleListItemStoryProps) {
+  const person = { name, url: 'https://swapi.dev/api/people/1/' };
+  const modifiedState = peopleAdapter.addOne(initialPeopleState, person);
+  const store = mockStore({ [PeopleFeatureKey]: modifiedState });
+
+  return (
+    <Provider store={store}>
+      <PeopleListItem id={person.url} />
+    </Provider>
+  );
+}
+
+const meta: Meta<typeof PeopleListItemStory> = {
+  component: PeopleListItemStory,
   decorators: [
     (Story) => (
       <ul className={PeopleListStyles['people-list']}>
@@ -19,32 +34,20 @@ export default {
     ),
   ],
   title: 'PeopleListItem',
-} as Meta;
-
-interface PeopleListItemStoryProps {
-  name: string;
-}
-
-const PeopleListItemStory: Story<PeopleListItemStoryProps> = ({ children, name, ...args }) => {
-  const person = { name, url: 'http://swapi.dev/api/people/1/' };
-  const modifiedState = peopleAdapter.addOne(initialPeopleState, person);
-  const store = mockStore({ [PeopleFeatureKey]: modifiedState });
-
-  return (
-    <Provider store={store}>
-      <PeopleListItem id={person.url} {...args} />
-    </Provider>
-  );
 };
+export default meta;
 
-export const Primary = PeopleListItemStory.bind({});
-Primary.argTypes = {
-  name: {
-    description: 'The name of the person',
-    control: { type: 'text' },
-    name: 'Name',
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {
+  argTypes: {
+    name: {
+      description: 'The name of the person',
+      control: { type: 'text' },
+      name: 'Name',
+    },
+  },
+  args: {
+    name: 'Luke Skywalker',
   },
 };
-Primary.args = {
-  name: 'Luke Skywalker',
-} as PeopleListItemStoryProps;

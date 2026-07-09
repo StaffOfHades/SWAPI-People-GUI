@@ -24,7 +24,6 @@ export interface FetchPeopleOptions {
 }
 
 export interface Person {
-  /* eslint-disable camelcase */
   birth_year: string;
   created: string | Date;
   edited: string | Date;
@@ -58,7 +57,7 @@ export interface InitialState extends Omit<PeopleList, 'results'> {
   search: string;
 }
 
-export interface PeopleState extends EntityState<Person>, InitialState {}
+export interface PeopleState extends EntityState<Person, string>, InitialState {}
 
 export interface PartialRootState {
   [PeopleFeatureKey]: PeopleState;
@@ -66,7 +65,7 @@ export interface PartialRootState {
 
 /* Entity Adapter */
 
-export const peopleAdapter = createEntityAdapter<Person>({
+export const peopleAdapter = createEntityAdapter<Person, string>({
   selectId: (person) => person.url,
   sortComparer: (left, right) =>
     left.url.length === right.url.length
